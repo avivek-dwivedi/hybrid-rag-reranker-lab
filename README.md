@@ -5,7 +5,7 @@
 <h1 align="center">Hybrid RAG with Reranker</h1>
 
 <p align="center">
-  A local RAG playground for dense retrieval, BM25, hybrid fusion, reranking, and explainable retrieval flow visualization.
+  Reference implementation of a fully local hybrid RAG pipeline with dense retrieval, BM25, RRF fusion, cross-encoder reranking, and stage-level inspection.
 </p>
 
 <p align="center">
@@ -17,25 +17,27 @@
 <p align="center">
   <a href="#overview">Overview</a> •
   <a href="#architecture">Architecture</a> •
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#run-flow">Run Flow</a> •
+  <a href="#setup">Setup</a> •
+  <a href="#execution-flow">Execution Flow</a> •
   <a href="#streamlit-ui">Streamlit UI</a> •
+  <a href="#configuration">Configuration</a> •
+  <a href="#v2-roadmap">V2 Roadmap</a> •
   <a href="#license">License</a> •
-  <a href="#push-to-github">Push To GitHub</a>
+  <a href="#implementation-notes">Implementation Notes</a>
 </p>
 
 ## Overview
 
-This repository is a practical local RAG lab built around:
+This repository implements a local retrieval-augmented generation stack composed of:
 
 - Dense retrieval with Qdrant and Ollama embeddings
 - Sparse retrieval with BM25
 - Hybrid fusion with RRF and weighted score fusion
-- Optional cross-encoder reranking
+- Cross-encoder reranking for final candidate ordering
 - Local answer generation with Ollama
 - Streamlit visualization of retrieval stages
 
-The codebase is intentionally explicit. It keeps the retrieval stages visible and debuggable instead of hiding them behind a large orchestration framework.
+The retrieval pipeline is implemented with explicit components rather than a framework-heavy abstraction layer. That keeps retrieval, fusion, reranking, and prompt assembly directly inspectable from the code and UI.
 
 ## Architecture
 
@@ -84,25 +86,25 @@ rag_hybrid_reranker_ollama_lab/
 └── outputs/         # generated locally, gitignored
 ```
 
-## Why This Repo Starts Empty After Clone
+## Generated Artifacts
 
-This repo ignores generated assets in `.gitignore`, including:
+Runtime artifacts are excluded from version control, including:
 
 - `data/`
 - `outputs/`
 - `*.pkl`
 - generated indexes
 
-That means a fresh clone does not contain:
+A clean clone does not include:
 
 - synthetic documents
 - chunk files
 - BM25 index files
 - Qdrant metadata
 
-You must generate them locally before asking questions or opening the app.
+Data generation, chunking, and index creation are required before query execution.
 
-## Quick Start
+## Setup
 
 ### Prerequisites
 
@@ -164,7 +166,7 @@ ollama pull qwen3-embedding:0.6b
 
 ### 5. Optional Environment File
 
-Create `.env` from `.env.example` if you want to override models or retrieval settings.
+Create `.env` from `.env.example` to override model selection or retrieval settings.
 
 Windows:
 
@@ -178,9 +180,9 @@ macOS or Linux:
 cp .env.example .env
 ```
 
-## Run Flow
+## Execution Flow
 
-This is the actual startup order for a clean clone.
+The standard execution sequence is:
 
 ### Step 1: Generate Synthetic Documents
 
@@ -188,12 +190,12 @@ This is the actual startup order for a clean clone.
 python main.py generate-data
 ```
 
-Creates:
+Outputs:
 
 - `data/raw/synthetic_docs.jsonl`
 - `data/eval/test_queries.jsonl`
 
-For a smaller quick demo:
+Smaller sample run:
 
 ```bash
 python main.py generate-data --num-docs 70 --num-queries 30
@@ -205,7 +207,7 @@ python main.py generate-data --num-docs 70 --num-queries 30
 python main.py chunk
 ```
 
-Creates:
+Outputs:
 
 - `data/processed/chunks.jsonl`
 
@@ -215,15 +217,15 @@ Creates:
 python main.py build-indexes
 ```
 
-This populates the Qdrant collection `rag_chunks` and writes local metadata under `outputs/indexes/`.
+This step populates the Qdrant collection `rag_chunks` and writes local metadata under `outputs/indexes/`.
 
-### Step 4: Ask Through The CLI
+### Step 4: Query via CLI
 
 ```bash
 python main.py ask "What is hybrid search in RAG?"
 ```
 
-Verbose mode shows intermediate retrieval:
+Verbose retrieval inspection:
 
 ```bash
 python main.py ask "Why do we need a reranker after retrieval?" -v
@@ -235,7 +237,7 @@ Reranker-enabled query:
 python main.py ask "Difference between BM25 and vector search?" --use-reranker
 ```
 
-### Step 5: Launch The UI
+### Step 5: Launch the UI
 
 ```bash
 python -m streamlit run app.py
@@ -249,30 +251,30 @@ python -m streamlit run app.py --server.port 8502
 
 ## Streamlit UI
 
-The UI supports four retrieval modes:
+The Streamlit application exposes four retrieval modes:
 
 - Dense Only
 - BM25 Only
 - Hybrid
 - Hybrid + Reranker
 
-The retrieval flow panel changes by mode:
+The retrieval flow panel reflects the active pipeline:
 
 - Dense Only: `Dense -> Answer`
 - BM25 Only: `BM25 -> Answer`
 - Hybrid: `Dense -> BM25 -> RRF -> Answer`
 - Hybrid + Reranker: `Dense -> BM25 -> RRF -> Reranker -> Answer`
 
-The app also includes:
+Additional UI capabilities:
 
 - explicit Search submit button
 - stage-by-stage chunk cards
 - retrieval source inspection
 - reset-to-dense-only control
 
-## Current Models And Defaults
+## Configuration
 
-From `.env.example` and `src/config.py`:
+Default values from `.env.example` and `src/config.py`:
 
 - `OLLAMA_LLM_MODEL=qwen2.5:3b`
 - `OLLAMA_EMBED_MODEL=qwen3-embedding:0.6b`
@@ -288,43 +290,71 @@ From `.env.example` and `src/config.py`:
 python main.py generate-data
 python main.py chunk
 python main.py build-indexes
-python main.py ask "your question"
+python main.py ask "<query>"
 python main.py eval
 python main.py interactive
 ```
 
-## Why Some Logic Is Manual
+## Implementation Notes
 
-This repo intentionally keeps some retrieval logic explicit:
+Core retrieval logic is implemented directly in the repository:
 
 - hybrid fusion in `src/hybrid_search.py`
 - reranker behavior in `src/reranker.py`
 - pipeline control in `src/rag_pipeline.py`
 - explainable flow visualization in `app.py`
 
-That is useful for debugging, teaching, and showing exactly what each stage does.
+This keeps the execution path explicit for debugging, benchmarking, and retrieval-stage comparison.
 
-## Push To GitHub
+## V2 Roadmap
 
-If this is your first push to a personal GitHub repository:
+V2 is scoped as a set of delivery milestones that move the repository from a local demo into a reusable RAG experimentation baseline while preserving retrieval-stage visibility.
 
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
-```
+### Milestone 1: Retrieval Core
 
-If the repository already exists locally and just needs a remote:
+Primary goal: make the pipeline modular enough to swap retrieval components without rewriting orchestration.
 
-```bash
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
-```
+- Introduce pluggable interfaces for dense retrievers, sparse retrievers, fusion policies, and rerankers.
+- Support multiple sparse retrieval options and configurable fusion strategies.
+- Add metadata-aware filtering and query rewriting for recall-sensitive cases.
+- Preserve explicit per-stage outputs for debugging and comparison.
 
-Because generated files are gitignored, your push will contain code and docs, not local indexes or generated data.
+### Milestone 2: Evaluation and Ingestion
+
+Primary goal: turn the repository into a repeatable benchmark harness rather than a synthetic-only demo.
+
+- Extend evaluation with side-by-side mode comparison, latency reporting, throughput reporting, and per-stage failure analysis.
+- Add stable benchmark datasets alongside the current synthetic corpus.
+- Support file and folder ingestion with configurable chunking policies.
+- Add incremental indexing and metadata normalization for non-synthetic corpora.
+
+### Milestone 3: Serving and Observability
+
+Primary goal: make the pipeline usable as a service and inspectable in real workloads.
+
+- Add an API layer for query execution and retrieval inspection.
+- Emit structured logs and traceable stage-level run artifacts.
+- Add optional caching for embeddings, retrieval results, and reranker outputs.
+- Standardize run metadata for reproducible experiments.
+
+### Milestone 4: Experiment Console
+
+Primary goal: evolve the UI from a walkthrough interface into a comparison and debugging surface.
+
+- Add side-by-side mode comparison for dense, BM25, hybrid, and reranked runs.
+- Add ranking diffs, chunk provenance inspection, and query replay.
+- Export benchmark summaries and retrieval-stage reports.
+- Surface latency, candidate counts, and stage drop-off metrics in the UI.
+
+### Milestone 5: Optional Framework Adapters
+
+Primary goal: reduce integration cost without hiding the retrieval mechanics that make the repository useful.
+
+- Add optional LangChain adapters for prompt orchestration and document ingestion.
+- Add optional LlamaIndex adapters for index and retriever integration.
+- Keep the core execution path framework-light and directly inspectable.
+
+The current codebase remains the V1 baseline: local-first execution, explicit retrieval stages, and minimal orchestration.
 
 ## License
 
@@ -335,12 +365,3 @@ This repository now includes the MIT license in the root [LICENSE](LICENSE) file
 - `QUICKSTART.md` for a faster setup outline
 - `DOCKER_SETUP.md` for Qdrant and Docker notes
 - `MIGRATION_NOTES.md` for migration details
-
-## Next Evolution
-
-Suggested project plan:
-
-- V1: keep the current explicit custom pipeline
-- V2: add pluggable retrievers, fusion strategies, rerankers, and optional LangChain adapters
-
-That keeps this repo explainable today while making it extensible later.
