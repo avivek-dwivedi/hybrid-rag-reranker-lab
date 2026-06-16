@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#08111F"/>
+      <stop offset="0.55" stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="query" x1="92" y1="94" x2="244" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="rrf" x1="492" y1="94" x2="644" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="answer" x1="892" y1="94" x2="1044" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34D399"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+    <filter id="cardShadow" x="60" y="62" width="1024" height="84" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#020617" flood-opacity="0.34"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="320" rx="32" fill="url(#bg)"/>
+  <rect x="24" y="24" width="1232" height="272" rx="26" stroke="#1E293B" stroke-width="2"/>
+  <circle cx="1128" cy="72" r="148" fill="#0B1220" opacity="0.42"/>
+  <circle cx="1196" cy="258" r="116" fill="#08111F" opacity="0.65"/>
+
+  <text x="92" y="78" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="50" font-weight="700">Hybrid RAG with Reranker</text>
+  <text x="92" y="118" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="500">Dense retrieval + BM25 keyword search + RRF fusion + cross-encoder reranking + local Ollama answers</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="84" y="156" width="176" height="56" rx="18" fill="#082F49" stroke="#38BDF8" stroke-width="2"/>
+    <rect x="284" y="156" width="176" height="56" rx="18" fill="#3F2A05" stroke="#F59E0B" stroke-width="2"/>
+    <rect x="484" y="156" width="176" height="56" rx="18" fill="#1E1B4B" stroke="#818CF8" stroke-width="2"/>
+    <rect x="684" y="156" width="176" height="56" rx="18" fill="#052E2B" stroke="#10B981" stroke-width="2"/>
+    <rect x="884" y="156" width="176" height="56" rx="18" fill="#0F172A" stroke="#94A3B8" stroke-width="2"/>
+  </g>
+
+  <text x="172" y="191" text-anchor="middle" fill="#E0F2FE" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">Dense</text>
+  <text x="372" y="191" text-anchor="middle" fill="#FDE68A" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">BM25</text>
+  <text x="572" y="191" text-anchor="middle" fill="#C7D2FE" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">RRF Fusion</text>
+  <text x="772" y="191" text-anchor="middle" fill="#A7F3D0" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">Reranker</text>
+  <text x="972" y="191" text-anchor="middle" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">Answer</text>
+
+  <path d="M260 184H284" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M460 184H484" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+  <path d="M660 184H684" stroke="#818CF8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M860 184H884" stroke="#10B981" stroke-width="6" stroke-linecap="round"/>
+
+  <circle cx="112" cy="184" r="8" fill="#38BDF8"/>
+  <circle cx="312" cy="184" r="8" fill="#F59E0B"/>
+  <circle cx="512" cy="184" r="8" fill="#818CF8"/>
+  <circle cx="712" cy="184" r="8" fill="#10B981"/>
+  <circle cx="912" cy="184" r="8" fill="#94A3B8"/>
+
+  <rect x="92" y="236" width="208" height="34" rx="17" fill="url(#query)" opacity="0.14" stroke="#0EA5E9"/>
+  <text x="196" y="258" text-anchor="middle" fill="#BAE6FD" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Semantic + exact-match retrieval</text>
+
+  <rect x="468" y="236" width="208" height="34" rx="17" fill="url(#rrf)" opacity="0.12" stroke="#6366F1"/>
+  <text x="572" y="258" text-anchor="middle" fill="#C7D2FE" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Candidate fusion and ranking</text>
+
+  <rect x="844" y="236" width="216" height="34" rx="17" fill="url(#answer)" opacity="0.12" stroke="#10B981"/>
+  <text x="952" y="258" text-anchor="middle" fill="#A7F3D0" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">Fully local with Ollama + Qdrant</text>
+</svg>
